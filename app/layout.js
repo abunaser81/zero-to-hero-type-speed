@@ -12,6 +12,7 @@ const css = `
 .result{text-align:center;background:#111;color:#fff;border-radius:28px;padding:38px 24px;margin-top:28px}.result h2{font-size:clamp(36px,6vw,62px);margin:8px 0}.resultgrid{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin:24px 0}.resultgrid b{font-size:38px;display:block}.resultgrid span{color:#bbb}
 footer{border-top:1px solid #e0e2d8;padding:34px 5vw;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#555}.adminactions{display:flex;gap:7px}.danger{color:#b42318;border:1px solid #f0c7c2;background:#fff5f4;border-radius:999px;padding:6px 10px;font-weight:700}.mini{border:1px solid #ddd;background:#fff;border-radius:999px;padding:6px 10px;font-weight:700}
 @media(max-width:760px){.nav a{display:none}.wrap{padding-top:32px}.stat{width:82px;height:88px}.stat:first-child{width:88px}.stat b{font-size:30px}.testbox{padding:34px 20px}}
+.nav .btn{background:#111;color:#fff}
 `;
 
 export default function RootLayout({ children }) {
