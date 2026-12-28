@@ -1,5 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AdminDashboard from './AdminDashboard';
+import AuthModal from './AuthModal';
+import HistorySection from './HistorySection';
+import LeaderboardSection from './LeaderboardSection';
+import ScoreGuide from './ScoreGuide';
+import SiteHeader from './SiteHeader';
 
 const BANKS = {
   english: {
@@ -141,10 +147,7 @@ export default function Home() {
 
   return (
     <>
-      <header className="topbar">
-        <a className="logo" href="#top">Zero <span>to</span> Hero Type Speed</a>
-        <nav className="nav"><a href="#test">Test</a><a href="#leaderboard">Leaderboard</a><a href="#history">History</a>{user && user.role === 'admin' && <a href="#admin">Admin</a>}{user ? <><span>{user.name}</span><button onClick={logout}>Log out</button></> : <button className="btn small" onClick={() => setAuthOpen(true)}>Login</button>}</nav>
-      </header>
+      <SiteHeader user={user} onLogin={() => setAuthOpen(true)} onLogout={logout} />
       <main className="wrap" id="top">
         <section className="hero" id="test">
           <div className="eyebrow">TYPING SPEED TEST</div>
@@ -174,20 +177,12 @@ export default function Home() {
           {finalResult && <div className="result"><div>YOUR RESULT</div><h2>{levelFor(finalResult.wpm)}</h2><div className="resultgrid"><div><b>{finalResult.wpm}</b><span>WPM</span></div><div><b>{finalResult.cpm}</b><span>CPM</span></div><div><b>{finalResult.accuracy}%</b><span>Accuracy</span></div><div><b>{finalResult.correctWords}</b><span>Correct words</span></div><div><b>{finalResult.wrongWords}</b><span>Wrong words</span></div></div><button className="btn lime" onClick={() => reset()}>Try again</button></div>}
         </section>
 
-        <section className="section"><h2>What your score means</h2><p>WPM counts correctly typed words per minute. Accuracy shows how cleanly you typed. Most people type around 38–40 WPM; professional typists often reach 65–75 WPM.</p><div className="cards"><div className="card"><div className="big">30–40</div><h3>Average</h3><p>A solid everyday typing speed for study and office work.</p></div><div className="card"><div className="big">41–64</div><h3>Above average</h3><p>You are faster than most typists. Keep practising for consistency.</p></div><div className="card"><div className="big">65–75</div><h3>Professional</h3><p>Professional typist level, suitable for time-sensitive work.</p></div><div className="card"><div className="big">80+</div><h3>Hero level</h3><p>Fast and accurate. This is the Zero to Hero standard.</p></div></div></section>
-
-        <section className="section" id="leaderboard"><h2>Leaderboard</h2><p>The fastest verified results from Bangla and English tests.</p>
-          <div className="filters"><select value={boardFilter.language} onChange={(e) => { const f = { ...boardFilter, language: e.target.value }; setBoardFilter(f); loadLeaderboard(f); }}><option value="all">All languages</option><option value="english">English</option><option value="bangla">বাংলা</option></select><select value={boardFilter.difficulty} onChange={(e) => { const f = { ...boardFilter, difficulty: e.target.value }; setBoardFilter(f); loadLeaderboard(f); }}><option value="all">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select><select value={boardFilter.duration} onChange={(e) => { const f = { ...boardFilter, duration: e.target.value }; setBoardFilter(f); loadLeaderboard(f); }}><option value="all">All durations</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select><button className="btn light small" onClick={() => loadLeaderboard()}>Refresh</button></div>
-          <div className="tablewrap"><table><thead><tr><th>Rank</th><th>Name</th><th>WPM</th><th>Accuracy</th><th>Language</th><th>Level</th><th>Duration</th><th>Date</th></tr></thead><tbody>{leaderboard.length ? leaderboard.map((r, i) => <tr key={r._id}><td className="rank">#{i + 1}</td><td>{r.name}</td><td><strong>{r.wpm}</strong></td><td>{r.accuracy}%</td><td>{r.language === 'bangla' ? 'বাংলা' : 'English'}</td><td>{r.difficulty}</td><td>{r.duration / 60} min</td><td>{fmtDate(r.createdAt)}</td></tr>) : <tr><td colSpan="8">No results yet. Be the first hero on the leaderboard.</td></tr>}</tbody></table></div>
-        </section>
-
-        <section className="section" id="history"><h2>Your history</h2><p>{user ? 'Your recent saved tests and progress.' : 'Log in or create an account to save your personal history.'}</p>{user ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>WPM</th><th>CPM</th><th>Accuracy</th><th>Language</th><th>Level</th><th>Duration</th></tr></thead><tbody>{history.length ? history.map((r) => <tr key={r._id}><td>{fmtDate(r.createdAt)}</td><td><strong>{r.wpm}</strong></td><td>{r.cpm}</td><td>{r.accuracy}%</td><td>{r.language === 'bangla' ? 'বাংলা' : 'English'}</td><td>{r.difficulty}</td><td>{r.duration / 60} min</td></tr>) : <tr><td colSpan="7">No saved tests yet.</td></tr>}</tbody></table></div> : null}</section>
-
-        {user && user.role === 'admin' && admin && <section className="section" id="admin"><h2>Admin dashboard</h2><p>Manage users and typing results.</p><div className="cards"><div className="card"><div className="big">{admin.stats.totalUsers}</div><h3>Total users</h3></div><div className="card"><div className="big">{admin.stats.totalResults}</div><h3>Total tests</h3></div><div className="card"><div className="big">{admin.stats.averageWpm}</div><h3>Average WPM</h3></div><div className="card"><div className="big">{admin.stats.banglaTests} / {admin.stats.englishTests}</div><h3>Bangla / English tests</h3></div></div>
-          <h3>Users</h3><div className="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody>{admin.users.map((u) => <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.role}</td><td>{fmtDate(u.createdAt)}</td><td><div className="adminactions"><button className="mini" onClick={() => adminAction('toggleRole', u.id)}>Toggle admin</button><button className="danger" onClick={() => adminAction('deleteUser', u.id)}>Delete</button></div></td></tr>)}</tbody></table></div>
-          <h3>Recent results</h3><div className="tablewrap"><table><thead><tr><th>Name</th><th>WPM</th><th>Accuracy</th><th>Language</th><th>Date</th><th>Action</th></tr></thead><tbody>{admin.results.map((r) => <tr key={r._id}><td>{r.name}</td><td>{r.wpm}</td><td>{r.accuracy}%</td><td>{r.language === 'bangla' ? 'বাংলা' : 'English'}</td><td>{fmtDate(r.createdAt)}</td><td><button className="danger" onClick={() => adminAction('deleteResult', r._id)}>Delete</button></td></tr>)}</tbody></table></div></section>}
+        <ScoreGuide />
+        <LeaderboardSection boardFilter={boardFilter} setBoardFilter={setBoardFilter} loadLeaderboard={loadLeaderboard} leaderboard={leaderboard} fmtDate={fmtDate} />
+        <HistorySection user={user} history={history} fmtDate={fmtDate} />
+        {user && user.role === 'admin' && admin && <AdminDashboard admin={admin} fmtDate={fmtDate} adminAction={adminAction} />}
       </main>
-      {authOpen && <div className="modalback" onClick={() => setAuthOpen(false)}><div className="modal" onClick={(e) => e.stopPropagation()}><button className="close" onClick={() => setAuthOpen(false)}>×</button><h2>{authMode === 'login' ? 'Welcome back' : 'Create your account'}</h2><p>Save your history and compete on the leaderboard.</p><div className="tabs"><button className={authMode === 'login' ? 'active' : ''} onClick={() => setAuthMode('login')}>Log in</button><button className={authMode === 'signup' ? 'active' : ''} onClick={() => setAuthMode('signup')}>Sign up</button></div><form className="form" onSubmit={submitAuth}>{authMode === 'signup' && <input type="text" placeholder="Full name" value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} required />}<input type="email" placeholder="Email address" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required /><input type="password" placeholder="Password (at least 6 characters)" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /><button className="btn lime" type="submit">{authMode === 'login' ? 'Log in' : 'Create account'}</button></form>{message && <p className="notice error">{message}</p>}</div></div>}
+      {authOpen && <AuthModal authMode={authMode} setAuthMode={setAuthMode} authForm={authForm} setAuthForm={setAuthForm} setAuthOpen={setAuthOpen} submitAuth={submitAuth} message={message} />}
     </>
   );
 }
